@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>امتحان مفهوم الإبداع وخصائصه محاضره 4</title>
+<style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #fdf2e9; margin: 0; padding: 20px; color: #333; }
+    .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+    h1 { text-align: center; color: #d35400; margin-bottom: 30px; border-bottom: 2px solid #eee; padding-bottom: 15px; }
+    .section-title { background: #e67e22; color: white; padding: 10px 15px; border-radius: 8px; margin: 30px 0 15px 0; font-size: 1.2em; }
+    .question-box { background: #f9f9f9; border: 1px solid #e0e0e0; padding: 15px; border-radius: 10px; margin-bottom: 15px; transition: 0.3s; }
+    .question-box:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+    .q-text { font-weight: bold; margin-bottom: 10px; display: block; }
+    .options label { display: block; padding: 8px; cursor: pointer; border-radius: 5px; transition: 0.2s; }
+    .options label:hover { background: #e8f4fd; }
+    input[type="radio"] { margin-left: 10px; transform: scale(1.2); }
+    
+    .submit-btn { display: block; width: 100%; padding: 15px; background: #27ae60; color: white; border: none; border-radius: 8px; font-size: 1.2em; cursor: pointer; margin-top: 30px; font-weight: bold; }
+    .submit-btn:hover { background: #219150; }
+
+    .result-box { display: none; margin-top: 30px; background: #2c3e50; color: white; padding: 20px; border-radius: 10px; }
+    .result-item { margin-bottom: 10px; border-bottom: 1px solid #465b70; padding-bottom: 5px; }
+    .choice-label { font-weight: bold; }
+    .correct { color: #2ecc71; }
+    .wrong { color: #e74c3c; }
+    .score { font-size: 1.5em; text-align: center; margin-bottom: 20px; color: #f1c40f; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📝 امتحان مفهوم الإبداع وخصائصه محاضره 4</h1>
+    
+    <form id="quizForm">
+        <!-- قسم الصح والخطأ -->
+        <div class="section-title">أولاً: ضع علامة صح أو خطأ</div>
+        <div id="tf-container"></div>
+
+        <!-- قسم الاختيارات -->
+        <div class="section-title">ثانياً: اختر الإجابة الصحيحة</div>
+        <div id="mcq-container"></div>
+
+        <button type="button" class="submit-btn" onclick="calculateResult()">عرض النتيجة وتصحيح الإجابات</button>
+        <button type="button" class="submit-btn" style="background-color: #c0392b; margin-top: 10px;" onclick="clearData()">مسح إجاباتي والبدء من جديد</button>
+    </form>
+
+    <div id="result-display" class="result-box">
+        <div id="final-score" class="score"></div>
+        <h3 style="text-align:center; border-bottom:1px solid white; padding-bottom:10px;">تفاصيل الإجابات</h3>
+        <div id="summary-content"></div>
+    </div>
+</div>
+
+<script>
+    // 1. تعريف الأسئلة والإجابات الصحيحة (النسخة الجديدة - الإبداع)
+    const tfData = [
+        { q: "1. اتفق جميع المفكرين على تعريف واحد محدد وواضح لماهية الإبداع.", ans: "خطأ" },
+        { q: "2. ينظر بعض المفكرين إلى الإبداع على أنه 'عملية'، بينما ينظر إليه آخرون على أنه 'منتج'.", ans: "صح" },
+        { q: "3. الإبداع هو قدرة الشخص العقلية على إنشاء أو خلق شيء نادر.", ans: "صح" },
+        { q: "4. من صور الإبداع أن يرى الإنسان ما يراه الآخرون بنفس الطريقة تماماً.", ans: "صح" }, // (التزمت بإجابتك المرسلة "صح")
+        { q: "5. التعامل مع الأشياء المألوفة بطريقة غير مألوفة يعد من أشكال الإبداع.", ans: "صح" },
+        { q: "6. إعادة تقديم القديم بصورة جديدة لا يعتبر من صور الإبداع.", ans: "خطأ" },
+        { q: "7. يتضمن الإبداع القدرة على دمج الأفكار القديمة للخروج بنتيجة جديدة.", ans: "صح" },
+        { q: "8. الإبداع هو أرقى أنواع التفكير الإنساني.", ans: "صح" },
+        { q: "9. يبدأ الإبداع وينتهي بالفرد فقط ولا علاقة للمجتمع به.", ans: "خطأ" },
+        { q: "10. يتجه الإبداع نحو الجوانب غير المألوفة ويبتعد عن الجوانب المألوفة.", ans: "صح" },
+        { q: "11. لا يتطلب الإبداع درجة عالية من المثابرة أو الاستمرارية.", ans: "خطأ" },
+        { q: "12. ينطوي الإبداع على عناصر عقلية ومعرفية ووجدانية.", ans: "صح" },
+        { q: "13. الإبداع هو قدرة عقلية فطرية فقط ولا يمكن تنميتها بالتدريب.", ans: "خطأ" },
+        { q: "14. يشير التعريف الثاني للإبداع إلى أنه توليد أفكار جديدة بغض النظر عن كونها قابلة للقياس.", ans: "صح" },
+        { q: "15. الشجاعة والدافعية من المتطلبات الأساسية للعملية الإبداعية.", ans: "صح" }
+    ];
+
+    const mcqData = [
+        { q: "1. القدرة العقلية على إنشاء أو خلق شيء نادر تسمى:", options: ["التذكر", "التفكير السطحي", "الإبداع", "التحليل"], ans: "الإبداع" },
+        { q: "2. يرجع اختلاف المفكرين حول تحديد ماهية الإبداع إلى:", options: ["قلة المعلومات عن المبدعين", "تعدد واختلاف وجهات نظر المفكرين وتخصصاتهم", "سهولة العملية الإبداعية", "عدم وجود مبدعين في العصر الحالي"], ans: "تعدد واختلاف وجهات نظر المفكرين وتخصصاتهم" },
+        { q: "3. من صور (أشكال) الإبداع المذكورة في المحاضرة:", options: ["تذكر التواريخ بدقة", "الإتيان (التقديم) بالجديد", "اتباع الطرق التقليدية في العمل", "الحفظ الصم للمفاهيم"], ans: "الإتيان (التقديم) بالجديد" },
+        { q: "4. القدرة على حل المشكلات بأساليب جديدة غير مألوفة تمثل:", options: ["التفكير الرأسي", "التفكير السطحي", "أحد صور الإبداع", "مستوى التذكر"], ans: "أحد صور الإبداع" },
+        { q: "5. الإبداع عملية تبدأ بالفرد وتنتهي بـ:", options: ["الأسرة", "المجتمع", "المدرسة", "الفرد نفسه"], ans: "المجتمع" },
+        { q: "6. أي مما يلي يعد من 'خصائص' الإبداع؟", options: ["الاعتماد على الحلول الشائعة", "الابتعاد عن الجوانب غير المألوفة", "أنه أرقى أنواع التفكير الإنساني", "عدم الحاجة للمثابرة"], ans: "أنه أرقى أنواع التفكير الإنساني" },
+        { q: "7. يتطلب الإبداع درجة عالية من:", options: ["التردد", "التقليد", "المثابرة والاستمرارية", "الانعزال عن المجتمع"], ans: "المثابرة والاستمرارية" },
+        { q: "8. القدرة على ابتكار منتج جديد أو أسلوب عمل جديد تندرج تحت:", options: ["التفكير الناقد", "صور الإبداع", "التفكير الاستنباطي", "مستوى الفهم"], ans: "صور الإبداع" },
+        { q: "9. يعتبر الإبداع 'هوتويج' (تتويج) للعديد من:", options: ["الأخطاء", "الصفات والسلوكيات", "الكتب", "التواريخ القديمة"], ans: "الصفات والسلوكيات" },
+        { q: "10. واحدة من السمات الوجدانية التي يتطلبها الإبداع هي:", options: ["الخوف", "الشجاعة", "الكسل", "التشاؤم"], ans: "الشجاعة" },
+        { q: "11. التعريف الذي يركز على 'توليد الأفكار الجديدة' هو:", options: ["التعريف الأول", "التعريف الثاني", "التعريف الإحصائي", "التعريف المادي"], ans: "التعريف الثاني" },
+        { q: "12. يمكن تنمية القدرة الإبداعية من خلال:", options: ["الإهمال", "التكرار بدون فهم", "الممارسة والتدريب", "الابتعاد عن العلم"], ans: "الممارسة والتدريب" },
+        { q: "13. دمج الأفكار القديمة للخروج بنتيجة جديدة يعتمد على استخدام:", options: ["الحواس فقط", "المخيلة", "الآلات الحاسبة فقط", "الذاكرة قصيرة المدى"], ans: "المخيلة" },
+        { q: "14. الإبداع يتجه نحو الجوانب:", options: ["التقليدية", "المألوفة جداً", "اللا مألوفة", "السطحية"], ans: "اللا مألوفة" },
+        { q: "15. ينطوي الإبداع على عناصر عدة، منها العناصر:", options: ["العقلية والوجدانية", "الجسدية فقط", "الصوتية فقط", "الزمنية فقط"], ans: "العقلية والوجدانية" }
+    ];
+
+    // 2. دالة لرسم الأسئلة (صح وخطأ)
+    function renderTF() {
+        const container = document.getElementById('tf-container');
+        tfData.forEach((item, index) => {
+            container.innerHTML += `
+            <div class="question-box">
+                <span class="q-text">${item.q}</span>
+                <div class="options">
+                    <label><input type="radio" name="tf_${index}" value="صح" onchange="saveAnswer('tf_${index}', 'صح')"> (ص) صح</label>
+                    <label><input type="radio" name="tf_${index}" value="خطأ" onchange="saveAnswer('tf_${index}', 'خطأ')"> (خ) خطأ</label>
+                </div>
+            </div>`;
+        });
+    }
+
+    // 3. دالة لرسم الأسئلة (اختياري)
+    function renderMCQ() {
+        const container = document.getElementById('mcq-container');
+        mcqData.forEach((item, index) => {
+            let html = `<div class="question-box">
+                <span class="q-text">${item.q}</span>
+                <div class="options">`;
+            item.options.forEach(opt => {
+                html += `<label><input type="radio" name="mcq_${index}" value="${opt}" onchange="saveAnswer('mcq_${index}', '${opt}')"> ${opt}</label>`;
+            });
+            html += `</div></div>`;
+            container.innerHTML += html;
+        });
+    }
+
+    // 4. حفظ الإجابة في LocalStorage
+    function saveAnswer(key, value) {
+        localStorage.setItem(key, value);
+    }
+
+    // 5. استرجاع الإجابات عند التحميل
+    function loadAnswers() {
+        // استرجاع الصح والخطأ
+        tfData.forEach((_, index) => {
+            const val = localStorage.getItem(`tf_${index}`);
+            if (val) {
+                const el = document.querySelector(`input[name="tf_${index}"][value="${val}"]`);
+                if (el) el.checked = true;
+            }
+        });
+        // استرجاع الاختياري
+        mcqData.forEach((_, index) => {
+            const val = localStorage.getItem(`mcq_${index}`);
+            if (val) {
+                const el = document.querySelector(`input[name="mcq_${index}"][value="${val}"]`);
+                if (el) el.checked = true;
+            }
+        });
+    }
+
+    // 6. حساب النتيجة وعرض التصحيح
+    function calculateResult() {
+        const resultBox = document.getElementById('result-display');
+        const summary = document.getElementById('summary-content');
+        const scoreDiv = document.getElementById('final-score');
+        
+        let score = 0;
+        let total = tfData.length + mcqData.length;
+        let content = "";
+
+        // تصحيح الصح والخطأ
+        content += "<h4>أولاً: الصح والخطأ</h4>";
+        tfData.forEach((item, index) => {
+            const selected = document.querySelector(`input[name="tf_${index}"]:checked`);
+            const userAns = selected ? selected.value : "لم يتم الاختيار";
+            let statusClass = "wrong";
+            let statusText = "❌";
+
+            if (userAns === item.ans) {
+                score++;
+                statusClass = "correct";
+                statusText = "✅";
+            }
+
+            content += `<div class="result-item">
+                <div>${item.q}</div>
+                إجابتك: <span class="choice-label ${statusClass}">${userAns} ${statusText}</span>
+                ${userAns !== item.ans ? `<br><span style="color:#2ecc71">الإجابة الصحيحة: ${item.ans}</span>` : ""}
+            </div>`;
+        });
+
+        // تصحيح الاختياري
+        content += "<h4>ثانياً: الاختياري</h4>";
+        mcqData.forEach((item, index) => {
+            const selected = document.querySelector(`input[name="mcq_${index}"]:checked`);
+            const userAns = selected ? selected.value : "لم يتم الاختيار";
+            let statusClass = "wrong";
+            let statusText = "❌";
+
+            if (userAns === item.ans) {
+                score++;
+                statusClass = "correct";
+                statusText = "✅";
+            }
+
+            content += `<div class="result-item">
+                <div>${item.q}</div>
+                إجابتك: <span class="choice-label ${statusClass}">${userAns} ${statusText}</span>
+                ${userAns !== item.ans ? `<br><span style="color:#2ecc71">الإجابة الصحيحة: ${item.ans}</span>` : ""}
+            </div>`;
+        });
+
+        scoreDiv.innerHTML = `النتيجة النهائية: ${score} من ${total}`;
+        summary.innerHTML = content;
+        resultBox.style.display = "block";
+        resultBox.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // 7. دالة مسح البيانات
+    function clearData() {
+        localStorage.clear();
+        location.reload();
+    }
+
+    // التشغيل عند فتح الصفحة
+    renderTF();
+    renderMCQ();
+    loadAnswers();
+
+</script>
+
+</body>
+</html>
